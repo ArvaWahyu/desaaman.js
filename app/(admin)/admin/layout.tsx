@@ -1,121 +1,159 @@
-import { auth } from "@/lib/auth"
-import { redirect } from "next/navigation"
+"use client"
+
+import { usePathname } from "next/navigation"
 import Link from "next/link"
-import { LayoutDashboard, FileText, AlertTriangle, Users, LogOut, Menu, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { LayoutDashboard, FileText, AlertTriangle, Users, LogOut, Shield, User } from "lucide-react"
 import { logoutAction } from "@/features/auth/actions/auth.action"
+import { useSession } from "next-auth/react"
+import { useUserProfile } from "@/hooks/useUserProfile"
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  const session = await auth()
-  const user = session?.user
+const menuItems = [
+  { href: "/admin/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/admin/pengaduan", icon: FileText, label: "Pengaduan" },
+  { href: "/admin/darurat", icon: AlertTriangle, label: "Darurat" },
+  { href: "/admin/pengguna", icon: Users, label: "Pengguna" },
+]
 
-  if (!user) {
-    redirect("/login")
+function NavItem({ href, icon: Icon, label }: { href: string; icon: any; label: string }) {
+  const pathname = usePathname()
+  const isActive = pathname === href || pathname.startsWith(href + "/")
+  return (
+    <Link
+      href={href}
+      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+        isActive
+          ? "bg-green-600 text-white shadow-sm"
+          : "text-slate-400 hover:bg-slate-700 hover:text-white"
+      }`}
+    >
+      <Icon className="w-4 h-4 flex-shrink-0" />
+      {label}
+    </Link>
+  )
+}
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const { data: session } = useSession()
+  const { profile } = useUserProfile()
+
+  const nama = profile?.nama || session?.user?.name || "Admin"
+  const fotoProfil = profile?.fotoProfil || session?.user?.image
+
+  // Avatar component
+  const Avatar = ({ size = "md" }: { size?: "sm" | "md" | "lg" }) => {
+    const sizeClasses = {
+      sm: "w-6 h-6 text-xs",
+      md: "w-8 h-8 text-sm",
+      lg: "w-10 h-10 text-base",
+    }
+
+    if (fotoProfil) {
+      return (
+        <img
+          src={fotoProfil}
+          alt={nama}
+          className={`${sizeClasses[size]} rounded-full object-cover`}
+        />
+      )
+    }
+
+    return (
+      <div className={`${sizeClasses[size]} rounded-full bg-green-600 flex items-center justify-center text-white font-bold`}>
+        {nama.charAt(0).toUpperCase()}
+      </div>
+    )
   }
-
-  if (user.role !== "ADMIN") {
-    redirect("/beranda")
-  }
-
-  const menuItems = [
-    { href: "/admin/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-    { href: "/admin/pengaduan", icon: FileText, label: "Pengaduan" },
-    { href: "/admin/darurat", icon: AlertTriangle, label: "Darurat" },
-    { href: "/admin/pengguna", icon: Users, label: "Pengguna" },
-  ]
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* Sidebar - Desktop */}
-      <aside className="hidden md:flex flex-col w-64 bg-white border-r border-gray-200 fixed h-full">
-        <div className="p-6 border-b border-gray-200">
-          <h1 className="text-2xl font-bold text-green-600">Desa Aman</h1>
-          <p className="text-sm text-gray-500 mt-1">Admin Panel</p>
+    <div className="min-h-screen bg-slate-50 flex">
+      {/* Sidebar */}
+      <aside className="hidden md:flex flex-col w-56 bg-slate-900 fixed h-full">
+        {/* Logo */}
+        <div className="px-5 py-5 border-b border-slate-700/50">
+          <Link href="/admin/dashboard" className="flex items-center gap-2.5">
+            <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+              <Shield className="w-4 h-4 text-white" />
+            </div>
+            <div>
+              <p className="font-bold text-white text-sm leading-tight">Desa Aman</p>
+              <p className="text-xs text-slate-400 leading-tight">Admin Panel</p>
+            </div>
+          </Link>
         </div>
-        <nav className="flex-1 p-4 space-y-2">
+
+        {/* Nav */}
+        <nav className="flex-1 px-3 py-4 space-y-1">
           {menuItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-green-50 hover:text-green-600 transition-colors"
-            >
-              <item.icon className="w-5 h-5" />
-              <span className="font-medium">{item.label}</span>
-            </Link>
+            <NavItem key={item.href} {...item} />
           ))}
         </nav>
-        <div className="p-4 border-t border-gray-200">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-              <Users className="w-5 h-5 text-green-600" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">
-                {user?.name || user?.email}
-              </p>
-              <p className="text-xs text-gray-500 truncate">{user?.email}</p>
-            </div>
+
+        {/* User Profile */}
+        <div className="px-3 pb-3">
+          <div className="bg-slate-800/50 rounded-xl p-3">
+            <Link href="/admin/profile" className="flex items-center gap-3 hover:bg-slate-700/50 rounded-lg p-2 -mx-2 transition-colors">
+              <Avatar size="md" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-white truncate">{nama}</p>
+                <p className="text-xs text-slate-400 truncate">{session?.user?.email || "admin@desaaman.id"}</p>
+              </div>
+            </Link>
           </div>
+        </div>
+
+        {/* Logout */}
+        <div className="px-3 pb-4 border-t border-slate-700/50 pt-3">
           <form action={logoutAction}>
-            <Button variant="outline" className="w-full" type="submit">
-              <LogOut className="w-4 h-4 mr-2" />
+            <button
+              type="submit"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-700 hover:text-white transition-all"
+            >
+              <LogOut className="w-4 h-4" />
               Keluar
-            </Button>
+            </button>
           </form>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <div className="flex-1 md:ml-64">
-        {/* Topbar - Desktop */}
-        <header className="hidden md:flex bg-white border-b border-gray-200 px-6 py-4 items-center justify-between sticky top-0 z-50">
-          <div>
-            <h2 className="text-lg font-semibold text-gray-900">Admin Dashboard</h2>
-            <p className="text-sm text-gray-500">Kelola pengaduan dan laporan darurat</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                <Users className="w-5 h-5 text-green-600" />
-              </div>
-              <div className="text-right">
-                <p className="text-sm font-medium text-gray-900">
-                  {user?.name || user?.email}
-                </p>
-                <p className="text-xs text-gray-500">Admin</p>
-              </div>
+      {/* Main */}
+      <div className="flex-1 md:ml-56">
+        {/* Mobile Header */}
+        <header className="md:hidden bg-slate-900 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 bg-green-500 rounded-lg flex items-center justify-center">
+              <Shield className="w-3.5 h-3.5 text-white" />
             </div>
-            <form action={logoutAction}>
-              <Button variant="outline" size="sm" type="submit">
-                <LogOut className="w-4 h-4 mr-2" />
-                Keluar
-              </Button>
-            </form>
+            <span className="font-bold text-white text-sm">Admin</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Avatar size="sm" />
           </div>
         </header>
 
-        {/* Page Content */}
+        {/* Content */}
         <main className="p-4 md:p-6 lg:p-8 pb-24 md:pb-8">
           {children}
         </main>
       </div>
 
-      {/* Bottom Navigation - Mobile */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-2 py-2 flex justify-around z-50">
-        {menuItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-gray-600 hover:text-green-600"
-          >
-            <item.icon className="w-5 h-5" />
-            <span className="text-xs">{item.label}</span>
-          </Link>
-        ))}
+      {/* Mobile Bottom Nav */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-700 px-1 py-1 flex z-40">
+        {menuItems.map((item) => {
+          const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex-1 flex flex-col items-center gap-0.5 py-2 rounded-lg transition-colors ${
+                isActive ? "text-green-400" : "text-slate-500 hover:text-slate-300"
+              }`}
+            >
+              <item.icon className="w-5 h-5" />
+              <span className="text-[10px] font-medium">{item.label}</span>
+            </Link>
+          )
+        })}
       </nav>
     </div>
   )

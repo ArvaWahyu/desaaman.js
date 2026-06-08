@@ -21,8 +21,7 @@ export async function getDaftarPengaduan() {
     })
 
     return { success: true, pengaduan }
-  } catch (error) {
-    console.error("Get daftar pengaduan error:", error)
+  } catch {
     return { error: "Terjadi kesalahan saat mengambil daftar pengaduan" }
   }
 }
@@ -52,8 +51,7 @@ export async function getPengaduanById(id: string) {
     }
 
     return { success: true, pengaduan }
-  } catch (error) {
-    console.error("Get pengaduan by id error:", error)
+  } catch {
     return { error: "Terjadi kesalahan saat mengambil pengaduan" }
   }
 }
@@ -68,8 +66,7 @@ export async function getKategoriPengaduan() {
     })
 
     return { success: true, kategori }
-  } catch (error) {
-    console.error("Get kategori pengaduan error:", error)
+  } catch {
     return { error: "Terjadi kesalahan saat mengambil kategori" }
   }
 }
@@ -81,13 +78,9 @@ export async function buatPengaduan(data: BuatPengaduanInput) {
       return { error: "Unauthorized" }
     }
 
-    console.log("kategoriId dari frontend:", data.kategoriId)
-
     const kategori = await prisma.kategoriPengaduan.findUnique({
       where: { id: data.kategoriId },
     })
-
-    console.log("hasil lookup kategori:", kategori)
 
     if (!kategori) {
       return { error: "Kategori tidak valid atau tidak ditemukan" }
@@ -131,8 +124,7 @@ export async function buatPengaduan(data: BuatPengaduanInput) {
     })
 
     return { success: true, pengaduan }
-  } catch (error) {
-    console.error("Buat pengaduan error:", error)
+  } catch {
     return { error: "Terjadi kesalahan saat membuat pengaduan" }
   }
 }
@@ -173,8 +165,7 @@ export async function getStatistikPengaduan() {
       success: true,
       statistik: { total, menunggu, diproses, selesai },
     }
-  } catch (error) {
-    console.error("Get statistik pengaduan error:", error)
+  } catch {
     return { error: "Terjadi kesalahan saat mengambil statistik" }
   }
 }

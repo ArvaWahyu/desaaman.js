@@ -2,8 +2,7 @@
 
 import { prisma } from "@/lib/prisma"
 import * as bcrypt from "bcryptjs"
-import { RegisterInput, LoginInput } from "../validations/auth.validation"
-import { signIn } from "@/lib/auth"
+import { RegisterInput } from "../validations/auth.validation"
 
 export async function registerUser(data: RegisterInput) {
   try {
@@ -28,27 +27,7 @@ export async function registerUser(data: RegisterInput) {
     })
 
     return { success: true, user }
-  } catch (error) {
-    console.error("Register error:", error)
+  } catch {
     return { error: "Terjadi kesalahan saat mendaftar" }
-  }
-}
-
-export async function loginUser(data: LoginInput) {
-  try {
-    const result = await signIn("credentials", {
-      email: data.email,
-      password: data.password,
-      redirect: false,
-    })
-
-    if (result?.error) {
-      return { error: "Email atau password salah" }
-    }
-
-    return { success: true }
-  } catch (error) {
-    console.error("Login error:", error)
-    return { error: "Terjadi kesalahan saat masuk" }
   }
 }

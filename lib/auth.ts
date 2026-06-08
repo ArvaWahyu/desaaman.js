@@ -10,7 +10,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Credentials({
       credentials: {
-        email: { label: "Email", type: "email" },
+        email: { label: "Email", type: "text" },
         password: { label: "Password", type: "password" }
       },
       authorize: async (credentials) => {
@@ -35,11 +35,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return null
         }
 
+        if (user.isBlocked) {
+          return null
+        }
+
         return {
           id: user.id,
           email: user.email,
           name: user.nama,
           role: user.role,
+          image: user.fotoProfil,
         }
       }
     })
@@ -50,6 +55,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.id = user.id
         token.role = (user as { role?: string }).role
         token.name = user.name
+        token.image = (user as { image?: string }).image
       }
       return token
     },
@@ -58,6 +64,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.id = token.id as string
         session.user.role = token.role as string
         session.user.name = token.name as string
+        session.user.image = token.image as string | null
       }
       return session
     }

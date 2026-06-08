@@ -8,17 +8,13 @@ import { registerSchema } from "../validations/auth.validation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Eye, EyeOff, Shield, AlertCircle } from "lucide-react"
+import { PageContainer, ContentCard } from "@/components/layout"
 
 export default function RegisterForm() {
   const router = useRouter()
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-    nama: "",
-    nomorTelepon: "",
-    alamat: "",
-  })
+  const [formData, setFormData] = useState({ email: "", password: "", nama: "", nomorTelepon: "", alamat: "" })
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
 
@@ -26,22 +22,16 @@ export default function RegisterForm() {
     e.preventDefault()
     setError("")
     setLoading(true)
-
     try {
       const validatedData = registerSchema.parse(formData)
       const result = await registerUser(validatedData)
-
       if (result.error) {
         setError(result.error)
       } else {
         router.push("/login")
       }
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message)
-      } else {
-        setError("Validasi gagal. Periksa input Anda.")
-      }
+      setError("Validasi gagal. Periksa input Anda.")
     } finally {
       setLoading(false)
     }
@@ -49,106 +39,119 @@ export default function RegisterForm() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader className="space-y-1 text-center pb-6">
-          <div className="mx-auto w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mb-4">
-            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-            </svg>
+      <div className="w-full max-w-lg">
+        {/* Card */}
+        <ContentCard padding="none">
+          {/* Header */}
+          <div className="bg-gradient-to-r from-green-600 to-emerald-600 px-8 py-10 text-center">
+            <div className="mx-auto w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-4">
+              <Shield className="w-10 h-10 text-white" />
+            </div>
+            <h1 className="text-3xl font-bold text-white mb-1">Desa Aman</h1>
+            <p className="text-green-100">Sistem Pelaporan Masyarakat</p>
           </div>
-          <CardTitle className="text-2xl font-bold text-gray-900">Daftar Akun</CardTitle>
-          <CardDescription className="text-gray-600">
-            Buat akun untuk menggunakan layanan Desa Aman
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+
+          <div className="px-8 py-8">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold text-gray-900 mb-1">Buat Akun Baru</h2>
+              <p className="text-gray-500 text-sm">Daftar untuk mulai melaporkan masalah</p>
+            </div>
+
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl">
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl flex items-center gap-3 mb-6">
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
                 {error}
               </div>
             )}
-            
-            <div className="space-y-2">
-              <Label htmlFor="nama" className="text-gray-700">Nama Lengkap</Label>
-              <Input
-                id="nama"
-                type="text"
-                placeholder="Masukkan nama lengkap"
-                value={formData.nama}
-                onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
-                required
-                className="rounded-xl bg-white text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-green-500"
-              />
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-gray-700">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="contoh@email.com"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                required
-                className="rounded-xl bg-white text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-green-500"
-              />
-            </div>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="space-y-2">
+                <Label>Nama Lengkap <span className="text-red-500">*</span></Label>
+                <Input
+                  type="text"
+                  placeholder="Masukkan nama lengkap"
+                  value={formData.nama}
+                  onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
+                  required
+                />
+              </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-gray-700">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Minimal 6 karakter"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                required
-                className="rounded-xl bg-white text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-green-500"
-              />
-            </div>
+              <div className="space-y-2">
+                <Label>Email <span className="text-red-500">*</span></Label>
+                <Input
+                  type="email"
+                  placeholder="contoh@email.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  required
+                />
+              </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="nomorTelepon" className="text-gray-700">Nomor Telepon (Opsional)</Label>
-              <Input
-                id="nomorTelepon"
-                type="tel"
-                placeholder="08xxxxxxxxxx"
-                value={formData.nomorTelepon}
-                onChange={(e) => setFormData({ ...formData, nomorTelepon: e.target.value })}
-                className="rounded-xl bg-white text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-green-500"
-              />
-            </div>
+              <div className="space-y-2">
+                <Label>Password <span className="text-red-500">*</span></Label>
+                <div className="relative">
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Minimal 6 karakter"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    required
+                    className="pr-12"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+              </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="alamat" className="text-gray-700">Alamat (Opsional)</Label>
-              <Input
-                id="alamat"
-                type="text"
-                placeholder="Alamat lengkap"
-                value={formData.alamat}
-                onChange={(e) => setFormData({ ...formData, alamat: e.target.value })}
-                className="rounded-xl bg-white text-gray-900 placeholder:text-gray-500 focus:ring-2 focus:ring-green-500"
-              />
-            </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-2">
+                  <Label>No. Telepon <span className="text-gray-500 font-normal">(opsional)</span></Label>
+                  <Input
+                    type="tel"
+                    placeholder="08xxxxxxxxxx"
+                    value={formData.nomorTelepon}
+                    onChange={(e) => setFormData({ ...formData, nomorTelepon: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Alamat <span className="text-gray-500 font-normal">(opsional)</span></Label>
+                  <Input
+                    type="text"
+                    placeholder="Alamat Anda"
+                    value={formData.alamat}
+                    onChange={(e) => setFormData({ ...formData, alamat: e.target.value })}
+                  />
+                </div>
+              </div>
 
-            <Button 
-              type="submit" 
-              className="w-full bg-green-600 hover:bg-green-700 text-white rounded-xl h-11 font-semibold"
-              disabled={loading}
-            >
-              {loading ? "Memproses..." : "Daftar"}
-            </Button>
+              <Button
+                type="submit"
+                className="w-full h-11 bg-green-600 hover:bg-green-700 text-white rounded-xl font-semibold shadow-lg mt-2"
+                disabled={loading}
+              >
+                {loading ? "Memproses..." : "Daftar Sekarang"}
+              </Button>
+            </form>
 
-            <div className="text-center text-sm text-gray-600">
+            <div className="mt-6 pt-6 border-t border-gray-200 text-center text-sm text-gray-500">
               Sudah punya akun?{" "}
-              <Link href="/login" className="text-green-600 hover:underline font-medium">
+              <Link href="/login" className="text-green-600 hover:text-green-700 font-semibold">
                 Masuk
               </Link>
             </div>
-          </form>
-        </CardContent>
-      </Card>
+          </div>
+        </ContentCard>
+
+        {/* Footer */}
+        <p className="text-center text-gray-400 text-sm mt-6">
+          © 2024 Desa Aman. Sistem Pelaporan Masyarakat
+        </p>
+      </div>
     </div>
   )
 }

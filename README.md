@@ -1,36 +1,162 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Desa Aman
+
+Sistem Pelaporan Masyarakat berbasis web untuk Desa.
+
+## Tech Stack
+
+- **Frontend**: Next.js 16 + TypeScript
+- **Database**: Prisma ORM + Supabase PostgreSQL
+- **Authentication**: NextAuth.js
+- **Styling**: Tailwind CSS
+- **Deployment**: Docker
+
+## Fitur
+
+### Fitur User
+- Registrasi & Login
+- Dashboard dengan statistik pengaduan
+- Tombol Panic untuk laporan darurat dengan GPS
+- Buat pengaduan (17 kategori)
+- Pilih lokasi via Google Maps picker
+- Swipe to confirm
+- Riwayat semua laporan
+- Edit profil dengan foto profil
+
+### Fitur Admin
+- Dashboard statistik
+- Kelola pengaduan (update status)
+- Kelola laporan darurat
+- Manajemen pengguna (blokir/unblock, reset password, hapus)
+- Export data user ke CSV
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- PostgreSQL database (local atau Supabase)
+
+### Installation
 
 ```bash
+# Clone repository
+git clone <repository-url>
+cd desaaman.js-master
+
+# Install dependencies
+npm install
+
+# Setup environment variables
+cp .env.example .env
+# Edit .env dengan database URL Anda
+
+# Generate Prisma Client
+npx prisma generate
+
+# Push schema to database
+npx prisma db push
+
+# Seed database (optional)
+npx prisma db seed
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+DATABASE_URL=postgresql://user:password@localhost:5432/desaaman
+DIRECT_URL=postgresql://user:password@localhost:5432/desaaman
+NEXTAUTH_SECRET=your-secret-key
+NEXTAUTH_URL=http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project Structure
 
-## Learn More
+```
+├── app/                    # Next.js App Router pages
+│   ├── (admin)/           # Admin pages
+│   ├── (admin-auth)/      # Admin auth pages
+│   ├── (auth)/            # User auth pages
+│   ├── (user)/            # User pages
+│   └── api/               # API routes
+├── components/             # Reusable components
+│   ├── layout/            # Layout components (PageContainer, PageHeader, etc)
+│   └── ui/                # UI components (Button, Input, etc)
+├── features/              # Feature modules
+│   ├── auth/              # Authentication
+│   ├── admin/             # Admin features
+│   ├── pengaduan/         # Pengaduan (complaints)
+│   ├── darurat/           # Emergency reports
+│   ├── profil/            # User profile
+│   ├── beranda/          # Dashboard
+│   └── riwayat/          # History
+├── hooks/                 # Custom React hooks
+├── lib/                   # Utilities (auth, prisma, utils)
+├── prisma/               # Database schema
+└── types/                # TypeScript types
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Design System
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Container
+```jsx
+<PageContainer className="py-6 space-y-6">
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Card
+```jsx
+<ContentCard>
+  {/* content */}
+</ContentCard>
+```
 
-## Deploy on Vercel
+### Form Inputs
+- Input: `h-11 rounded-xl`
+- Button: `h-11 rounded-xl`
+- Select: `h-11 rounded-xl`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## API Routes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/profil` | Get user profile |
+| POST | `/api/login` | User login |
+| GET | `/api/auth/[...nextauth]` | NextAuth routes |
+
+## Database Schema
+
+### User
+- id, email, password, nama
+- nomorTelepon, alamat, fotoProfil
+- role (USER/ADMIN), isBlocked
+
+### Pengaduan
+- id, nomorTiket, judul, deskripsi
+- lokasi, fotoUrl, status
+- userId, kategoriId
+
+### LaporanDarurat
+- id, jenis, latitude, longitude
+- deskripsi, status
+- userId
+
+### KategoriPengaduan
+- id, nama, kelompok, kode
+
+## Scripts
+
+```bash
+npm run dev        # Development server
+npm run build       # Production build
+npm run start       # Start production server
+npm run lint        # Run ESLint
+npx prisma studio   # Open Prisma Studio
+npx prisma db push  # Push schema changes
+npx prisma seed    # Seed database
+```
+
+## License
+
+MIT

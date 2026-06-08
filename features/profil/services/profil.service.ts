@@ -19,6 +19,7 @@ export async function getProfil() {
         nama: true,
         nomorTelepon: true,
         alamat: true,
+        fotoProfil: true,
         createdAt: true,
       }
     })
@@ -28,8 +29,7 @@ export async function getProfil() {
     }
 
     return { success: true, user }
-  } catch (error) {
-    console.error("Get profil error:", error)
+  } catch {
     return { error: "Terjadi kesalahan saat mengambil profil" }
   }
 }
@@ -51,8 +51,43 @@ export async function updateProfil(data: ProfilInput) {
     })
 
     return { success: true, user }
-  } catch (error) {
-    console.error("Update profil error:", error)
+  } catch {
     return { error: "Terjadi kesalahan saat mengupdate profil" }
+  }
+}
+
+export async function updateFotoProfil(fotoUrl: string) {
+  try {
+    const session = await auth()
+    if (!session?.user?.id) {
+      return { error: "Unauthorized" }
+    }
+
+    const user = await prisma.user.update({
+      where: { id: session.user.id },
+      data: { fotoProfil: fotoUrl }
+    })
+
+    return { success: true, user }
+  } catch {
+    return { error: "Terjadi kesalahan saat mengupdate foto profil" }
+  }
+}
+
+export async function hapusFotoProfil() {
+  try {
+    const session = await auth()
+    if (!session?.user?.id) {
+      return { error: "Unauthorized" }
+    }
+
+    const user = await prisma.user.update({
+      where: { id: session.user.id },
+      data: { fotoProfil: null }
+    })
+
+    return { success: true, user }
+  } catch {
+    return { error: "Terjadi kesalahan saat menghapus foto profil" }
   }
 }

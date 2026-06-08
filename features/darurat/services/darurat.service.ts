@@ -12,10 +12,6 @@ export async function kirimLaporanDarurat(data: DaruratInput) {
       return { error: "Unauthorized" }
     }
 
-    console.log("jenis darurat dari frontend:", data.jenis)
-    console.log("latitude:", data.latitude)
-    console.log("longitude:", data.longitude)
-
     const laporan = await prisma.laporanDarurat.create({
       data: {
         userId: session.user.id,
@@ -27,11 +23,8 @@ export async function kirimLaporanDarurat(data: DaruratInput) {
       },
     })
 
-    console.log("laporan darurat berhasil dibuat:", laporan)
-
     return { success: true, laporan }
-  } catch (error) {
-    console.error("Kirim laporan darurat error:", error)
+  } catch {
     return { error: "Terjadi kesalahan saat mengirim laporan darurat" }
   }
 }
@@ -49,8 +42,7 @@ export async function getDaftarLaporanDarurat() {
     })
 
     return { success: true, laporan }
-  } catch (error) {
-    console.error("Get daftar laporan darurat error:", error)
+  } catch {
     return { error: "Terjadi kesalahan saat mengambil daftar laporan" }
   }
 }

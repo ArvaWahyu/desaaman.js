@@ -46,10 +46,10 @@ export default function PengaduanDetail({ pengaduan }: PengaduanDetailProps) {
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
                 <FileText className="w-5 h-5 text-green-600" />
-                <span className="text-sm text-gray-500">{pengaduan.nomorTiket}</span>
+                <span className="text-sm text-gray-600 font-medium">{pengaduan.nomorTiket}</span>
               </div>
               <CardTitle className="text-2xl font-bold text-gray-900">{pengaduan.judul}</CardTitle>
-              <p className="text-gray-600 mt-1">{pengaduan.kategori.nama}</p>
+              <p className="text-gray-600 mt-1 font-medium">{pengaduan.kategori.nama}</p>
             </div>
             <Badge variant="outline" className="rounded-xl px-4 py-2">
               <div className="flex items-center gap-2">
@@ -65,7 +65,7 @@ export default function PengaduanDetail({ pengaduan }: PengaduanDetailProps) {
               <FileText className="w-4 h-4" />
               Deskripsi
             </h3>
-            <p className="text-gray-700 bg-gray-50 p-4 rounded-xl">{pengaduan.deskripsi}</p>
+            <p className="text-gray-700 bg-gray-100 p-4 rounded-xl font-medium">{pengaduan.deskripsi}</p>
           </div>
 
           {pengaduan.lokasi && (
@@ -74,7 +74,7 @@ export default function PengaduanDetail({ pengaduan }: PengaduanDetailProps) {
                 <MapPin className="w-4 h-4" />
                 Lokasi
               </h3>
-              <p className="text-gray-700 bg-gray-50 p-4 rounded-xl">{pengaduan.lokasi}</p>
+              <p className="text-gray-700 bg-gray-100 p-4 rounded-xl font-medium">{pengaduan.lokasi}</p>
             </div>
           )}
 
@@ -92,7 +92,7 @@ export default function PengaduanDetail({ pengaduan }: PengaduanDetailProps) {
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-4 text-sm text-gray-500 pt-4 border-t">
+          <div className="flex flex-col sm:flex-row gap-4 text-sm text-gray-600 pt-4 border-t font-medium">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4" />
               <span>Dibuat: {new Date(pengaduan.createdAt).toLocaleString("id-ID")}</span>
@@ -141,12 +141,12 @@ export default function PengaduanDetail({ pengaduan }: PengaduanDetailProps) {
                       <Badge variant="outline" className="rounded-xl">
                         {historyConfig.label}
                       </Badge>
-                      <span className="text-sm text-gray-500">
+                      <span className="text-sm text-gray-600 font-medium">
                         {new Date(history.createdAt).toLocaleString("id-ID")}
                       </span>
                     </div>
                     {history.catatan && (
-                      <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded-xl">{history.catatan}</p>
+                      <p className="text-sm text-gray-700 bg-gray-100 p-3 rounded-xl font-medium">{history.catatan}</p>
                     )}
                   </div>
                 </div>

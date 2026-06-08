@@ -1,5 +1,6 @@
 import { getDaftarPengaduan } from "../services/pengaduan.service"
 import PengaduanCard from "./PengaduanCard"
+import Link from "next/link"
 
 export default async function PengaduanList() {
   const result = await getDaftarPengaduan()
@@ -16,12 +17,12 @@ export default async function PengaduanList() {
     return (
       <div className="text-center py-12">
         <p className="text-gray-500">Belum ada pengaduan</p>
-        <a
+        <Link
           href="/pengaduan/buat"
-          className="inline-block mt-4 text-blue-600 hover:underline"
+          className="inline-block mt-4 text-green-600 hover:underline font-medium"
         >
           Buat pengaduan pertama Anda
-        </a>
+        </Link>
       </div>
     )
   }

@@ -6,17 +6,17 @@ export default auth((req) => {
   const role = (req.auth?.user as { role?: string })?.role
   const pathname = req.nextUrl.pathname
 
-  const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/register")
-  const isAdminLoginPage = pathname === "/admin/login"
+  const isAdminLoginPage = pathname === "/admin/login" || pathname === "/admin/login/"
+  const isAuthPage = (pathname.startsWith("/login") || pathname.startsWith("/register")) && !isAdminLoginPage
   const isAdminRoute = pathname.startsWith("/admin") && !isAdminLoginPage
   const isPublicPage = pathname === "/"
 
-  // Admin login page: redirect to dashboard if already logged in as admin
+  // Admin login page: allow through, redirect to dashboard if already logged in as admin
   if (isAdminLoginPage) {
     if (isLoggedIn && role === "ADMIN") {
       return NextResponse.redirect(new URL("/admin/dashboard", req.nextUrl))
     }
-    return null
+    return NextResponse.next()
   }
 
   // User auth pages: redirect to beranda if already logged in
@@ -24,7 +24,7 @@ export default auth((req) => {
     if (isLoggedIn) {
       return NextResponse.redirect(new URL("/beranda", req.nextUrl))
     }
-    return null
+    return NextResponse.next()
   }
 
   // Admin routes: must be logged in as ADMIN
@@ -35,7 +35,7 @@ export default auth((req) => {
     if (role !== "ADMIN") {
       return NextResponse.redirect(new URL("/beranda", req.nextUrl))
     }
-    return null
+    return NextResponse.next()
   }
 
   // All other protected routes: must be logged in
@@ -43,7 +43,7 @@ export default auth((req) => {
     return NextResponse.redirect(new URL("/login", req.nextUrl))
   }
 
-  return null
+  return NextResponse.next()
 })
 
 export const config = {
